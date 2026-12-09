@@ -40,7 +40,7 @@ enum Status{
 }
 
 model User {
-  id        String   @id @default(uuid())
+  id        String   @id @default(uuid()) // @id is the primary key
   email     String   @unique
   firstName String   
   lastName  String
@@ -51,4 +51,52 @@ model User {
   status  Status @default(ACTIVE) 
   createdAt DateTime @default(now()) 
   lastlogin DateTime?    
+
+  medias Media[]
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  AUDIO
+  DOCUMENT
+}
+
+model Media {
+  id        String   @id @default(uuid())
+  url       String
+  type      MediaType
+  name      String
+  createdAt DateTime @default(now())
+  createdByUserID String? // FK and meaning of ? is that it can be null
+  createdByUser User? @relation(fields: [createdByUserID], references: [id]) // Forign key constraint
+  productID String? // FK and meaning of ? is that it can be null
+  product Product? @relation(fields: [productID], references: [id]) // Forign key constraint
+
+}
+
+enum ProductStatus {
+  ACTIVE
+  INACTIVE
+  OUT_OF_STOCK
+  DISCONTINUED
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  sku        String  @unique
+  name        String
+  altNames String[] @default([])
+  description String
+  price       Decimal
+  compareAtPrice Decimal?
+  countdown DateTime?
+  category    String
+  status      ProductStatus   @default(ACTIVE)
+  brand       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  image       String   @default("image/default-product.png")
+
+  medias Media[]
 }
