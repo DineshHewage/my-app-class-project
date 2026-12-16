@@ -92,7 +92,7 @@ model Product {
   compareAtPrice Decimal?
   countdown DateTime?
   category    String
-  status      ProductStatus   @default(ACTIVE)
+  status      ProductStatus  @default(ACTIVE)
   brand       String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
