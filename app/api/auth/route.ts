@@ -4,7 +4,6 @@ import prisma from "@/lib/prisma";
 import { compare } from "bcryptjs";
 import * as jose from "jose";
 import { UserJWTInfo } from "@/dto/userJWTinfo";
-import { error } from "console";
 
 export async function POST(request: NextRequest) {
   try {

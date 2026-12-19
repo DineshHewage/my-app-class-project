@@ -51,22 +51,26 @@ model User {
   status  Status @default(ACTIVE) 
   createdAt DateTime @default(now()) 
   lastlogin DateTime?    
-
   medias Media[]
 }
 
 enum MediaType {
   IMAGE
   VIDEO
-  AUDIO
   DOCUMENT
+}
+
+enum StorageService {
+  SUPERBASE
+  AWS_S3
 }
 
 model Media {
   id        String   @id @default(uuid())
-  url       String
+  index     Int      @unique @default(autoincrement())
   type      MediaType
   name      String
+  storageService StorageService
   createdAt DateTime @default(now())
   createdByUserID String? // FK and meaning of ? is that it can be null
   createdByUser User? @relation(fields: [createdByUserID], references: [id]) // Forign key constraint
