@@ -34,17 +34,25 @@ export const supabase = createClient(superbaseUrl, superbaseSecretKey, {
   },
 });
 
+// Identify the type of the file that user trying to upload.
 // userID? - UserID can be null, without being logged into the system, a user should be able to upload a file. Like uploading a payment slip.
-// This function will be called from route.ts files.
+// This function will be called from route.ts files. As the application allows three file type those are Imagers, Videos and Documents, If user tryes to upload different type, app will reject it.
 export async function createMedia(file: File, userID?: string) {
   // Selecting the storage provider
   const preferedStorageService = process.env
     .PREFEERD_STORAGE_SERVICE as StorageService;
 
   try {
-    // Identifying the media type
-    // variable declaration
-    let mediaType: MediaType = MediaType.IMAGE;
+    let mediaType: MediaType;
+    /**
+     * The type property gives you the file's MIME type (a standard way of identifying the file format).
+     * file.type(photo.jpg)	- image/jpeg
+     * file.type(photo.png)	- image/png
+     * file.type(photo.webp)	- image/webp
+     * file.type(video.mp4)	- video/mp4
+     * file.type(document.pdf)	- application/pdf
+     * startsWith is a built-in JS String method and it checks whether a Strig start with the supplied text
+     */
 
     if (file.type.startsWith("image/")) {
       mediaType = MediaType.IMAGE;
@@ -56,9 +64,17 @@ export async function createMedia(file: File, userID?: string) {
       throw new FileUploadError("Unsupported file type");
     }
 
-    // Generate a unique file name
+    // Generate a unique filename for every uploaded file.
     const randomId = randomUUID();
     const fileExtension = file.name.split(".").pop();
+    /**
+     * file.name take the name of the uploaded file. ex-"profile.jpg"
+     * split() is a in-build JS string method and it splits a String to an array using supplied seperator. ex - ["profile", "jpg"]
+    const fileExtension = file.name.split(".").pop();
+     * pop() is JS array method and it rmove & return the last element from the array. so fileExtension - jpg.  
+     */
+
+    // Generate final filename by combining randomId and extenntion.
     const fileName = `${randomId}.${fileExtension}`;
 
     // Create database record
